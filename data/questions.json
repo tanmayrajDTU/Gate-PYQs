@@ -96949,7 +96949,12 @@
     "year": 2000,
     "exam": "GATE CSE",
     "type": "descriptive",
-    "bodyHtml": "<p>An instruction pipeline has five stages where each stage take 2 nanoseconds and all instruction use all five stages. Branch instructions are not overlapped. i.e., the instruction after the branch is not fetched till the branch instruction is completed. Under ideal conditions,</p>",
+    "bodyHtml": "<p>An instruction pipeline has five stages where each stage take 2 nanoseconds and all instruction use all five stages. Branch instructions are not overlapped. i.e., the instruction after the branch is not fetched till the branch instruction is completed. Under ideal conditions,</p>
+<br>
+<p>[A] Calculate the average instruction execution time assuming that 20% of all instructions executed are branch instruction. Ignore the fact that some branch instructions may be conditional.</p>
+<br>
+<p>[B]If a branch instruction is a conditional branch instruction, the branch need not be taken. If the branch is not taken, the following instructions can be overlapped. When 80% of all branch instructions are conditional branch instructions, and 50% of the conditional branch instructions are such that the branch is taken, calculate the average instruction execution time.
+</p>",
     "options": [],
     "answer": null,
     "gateOverflowUrl": "https://gateoverflow.in/683/gate-cse-2000-question-12",

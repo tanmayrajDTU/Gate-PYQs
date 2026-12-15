@@ -93542,23 +93542,23 @@
     "year": 1997,
     "exam": "GATE CSE",
     "type": "mcq",
-    "bodyHtml": "<p>The correct matching for the following pairs is:</p>\n<p>$$\\begin{array}{ll} \\text{(</p>",
+    "bodyHtml": "<p>The correct matching for the following pairs is:</p>\n<p>$$\\begin{array}{ll} \\text{(A) DMA I/O} &amp; \\text{(1) High speed RAM} \\\\ \\text{(B) Cache} &amp; \\text{(2) Disk} \\\\ \\text{(C) Interrupt I/O} &amp; \\text{(3) Printer} \\\\ \\text{(D) Condition Code Register} &amp; \\text{(4) ALU} \\end{array}$$</p>",
     "options": [
       {
         "label": "A",
-        "html": "DMA I/O} &amp; \\text{(1) High speed RAM} \\\\<br/>\n  \\text{("
+        "html": "$A-4 \\quad B-3 \\quad C-1 \\quad D-2$"
       },
       {
         "label": "B",
-        "html": "Cache} &amp; \\text{(2) Disk} \\\\<br/>\n   \\text{("
+        "html": "$A-2 \\quad B-1 \\quad C-3 \\quad D-4$"
       },
       {
         "label": "C",
-        "html": "Interrupt I/O} &amp; \\text{(3) Printer} \\\\<br/>\n  \\text{("
+        "html": "$A-4 \\quad B-3 \\quad C-2 \\quad D-1$"
       },
       {
         "label": "D",
-        "html": "Condition Code Register} &amp; \\text{(4) ALU}  \\\\<br/>\n \\end{array}$$</p>"
+        "html": "$A-2 \\quad B-3 \\quad C-4 \\quad D-1$"
       }
     ],
     "answer": "B",
@@ -95947,15 +95947,23 @@
     "year": 1997,
     "exam": "GATE CSE",
     "type": "mcq",
-    "bodyHtml": "<p>A micro instruction is to be designed to specify:</p>\n<p>The minimum number of bits in the micro-instruction is:</p>",
+    "bodyHtml": "<p>A micro instruction is to be designed to specify:</p>\n<ol type=\"a\"><li>none or one of the three micro operations of one kind and</li><li>none or upto six micro operations of another kind</li></ol>\n<p>The minimum number of bits in the micro-instruction is:</p>",
     "options": [
       {
         "label": "A",
-        "html": "none or one of the three micro operations of one kind and"
+        "html": "9"
       },
       {
         "label": "B",
-        "html": "none or upto six micro operations of another kind"
+        "html": "5"
+      },
+      {
+        "label": "C",
+        "html": "8"
+      },
+      {
+        "label": "D",
+        "html": "None of the above"
       }
     ],
     "answer": "C",

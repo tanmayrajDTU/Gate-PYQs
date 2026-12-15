@@ -98229,7 +98229,7 @@
     "year": 2001,
     "exam": "GATE CSE",
     "type": "descriptive",
-    "bodyHtml": "<p>A CPU has $32-bit$ memory address and a $256 \\ KB$ cache memory. The cache is organized as a $4-way$ set associative cache with cache block size of $16$ bytes.</p>",
+    "bodyHtml": "<p>A CPU has $32$-bit memory address and a $256 \\ KB$ cache memory. The cache is organized as a $4$-way set associative cache with cache block size of $16$ bytes.</p>\n<ol type=\"A\"><li>What is the number of sets in the cache?</li><li>What is the size (in bits) of the tag field per cache block?</li><li>What is the number and size of comparators required for tag matching?</li><li>How many address bits are required to find the byte offset within a cache block?</li><li>What is the total amount of extra memory (in bytes) required for the tag bits?</li></ol>",
     "options": [],
     "answer": null,
     "gateOverflowUrl": "https://gateoverflow.in/750/gate-cse-2001-question-9",

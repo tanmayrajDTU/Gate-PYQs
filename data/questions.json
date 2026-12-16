@@ -3328,7 +3328,7 @@
     "year": 1994,
     "exam": "GATE CSE",
     "type": "descriptive",
-    "bodyHtml": "<p>Use the patterns given to prove that</p>",
+    "bodyHtml": "<p>Use the patterns given to prove that</p>\n<ol type=\"A\"><li>$\\displaystyle\\sum_{i=0}^{n-1}(2i+1)=n^2$<br/>(You are not permitted to employ induction)<br/><img src=\"https://gateoverflow.in/?qa=blob&amp;qa_blobid=17867767202842903627\" alt=\"Dot patterns representing 1, 4, 9, etc.\" style=\"max-width:100%;height:auto;\"/></li><li>Use the result obtained in (A) to prove that $\\displaystyle\\sum_{i=1}^{n}i=\\frac{n(n+1)}{2}$</li></ol>",
     "options": [],
     "answer": null,
     "gateOverflowUrl": "https://gateoverflow.in/2511/gate-cse-1994-question-15",

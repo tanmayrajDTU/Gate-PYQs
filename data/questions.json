@@ -86129,7 +86129,7 @@
     "topicNumber": "6.20",
     "year": 2000,
     "exam": "GATE CSE",
-    "type": "descriptive",
+    "type": "mcq",
     "bodyHtml": "<p>What can be said about a regular language $L$ over $\\{a\\}$ whose minimal finite state automaton has two states?</p>",
     "options": [
       {

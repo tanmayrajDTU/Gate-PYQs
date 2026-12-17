@@ -86130,8 +86130,25 @@
     "year": 2000,
     "exam": "GATE CSE",
     "type": "descriptive",
-    "bodyHtml": "<p>What can be said about a regular language $L$ over $\\{ a \\}$ whose minimal finite state automaton has two states?</p>",
-    "options": [],
+    "bodyHtml": "<p>What can be said about a regular language $L$ over $\\{a\\}$ whose minimal finite state automaton has two states?</p>",
+    "options": [
+      {
+        "label": "A",
+        "html": "$L$ must be $\\{a^n \\mid n \\text{ is odd}\\}$"
+      },
+      {
+        "label": "B",
+        "html": "$L$ must be $\\{a^n \\mid n \\text{ is even}\\}$"
+      },
+      {
+        "label": "C",
+        "html": "$L$ must be $\\{a^n \\mid n \\geq 0\\}$"
+      },
+      {
+        "label": "D",
+        "html": "Either $L$ must be $\\{a^n \\mid n \\text{ is odd}\\}$, or $L$ must be $\\{a^n \\mid n \\text{ is even}\\}$"
+      }
+    ],
     "answer": "ALL",
     "gateOverflowUrl": "https://gateoverflow.in/655/gate-cse-2000-question-2-8",
     "answerUrl": "https://gateoverflow.in/655#357277",

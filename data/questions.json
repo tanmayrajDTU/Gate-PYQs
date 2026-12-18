@@ -133464,7 +133464,7 @@
     "year": 1996,
     "exam": "GATE CSE",
     "type": "descriptive",
-    "bodyHtml": "<p>A file system with a one-level directory structure is implemented on a disk with disk block size of $4K$ bytes. The disk is used as follows:<br/>\n$$\\begin{array}{|l|}\\hline \\text{Disk-block 0} &amp; &amp; \\text{File Allocation Table, consisting of one 8-bit } \\\\ \\text{} &amp;&amp; \\text{entry per data block, representing the data } \\\\ \\text{}  &amp;&amp; \\text{block address of the next data block in the file} \\\\ \\hline \\text{Disk-block 1} &amp; &amp; \\text{Directory, with one 32 bit entry per file:} \\\\\\hline \\text{Disk-block 2} &amp; &amp; \\text{Data-block 1;} \\\\ \\hline \\text{Disk-block 3} &amp; &amp; \\text{Data-block 2; etc.} \\\\ \\hline\\end{array}$$</p>",
+    "bodyHtml": "<p>A file system with a one-level directory structure is implemented on a disk with disk block size of $4K$ bytes. The disk is used as follows:<br/>\n$$\\begin{array}{|l|c|}\\hline \\text{Disk-block 0} &amp; \\text{File Allocation Table, consisting of one 8-bit} \\\\ &amp; \\text{entry per data block, representing the data} \\\\ &amp; \\text{block address of the next data block in the file} \\\\ \\hline \\text{Disk-block 1} &amp; \\text{Directory, with one 32 bit entry per file:} \\\\ \\hline \\text{Disk-block 2} &amp; \\text{Data-block 1;} \\\\ \\hline \\text{Disk-block 3} &amp; \\text{Data-block 2; etc.} \\\\ \\hline\\end{array}$$</p>\n<ol type=\"a\"><li>What is the maximum possible number of files?</li><li>What is the maximum possible file size in blocks?</li></ol>",
     "options": [],
     "answer": null,
     "gateOverflowUrl": "https://gateoverflow.in/2775/gate-cse-1996-question-23",

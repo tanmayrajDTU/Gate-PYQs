@@ -138593,7 +138593,7 @@
     "year": 1998,
     "exam": "GATE CSE",
     "type": "descriptive",
-    "bodyHtml": "<p style=\"text-align:center\"><img alt=\"\" height=\"268\" src=\"https://gateoverflow.in/?qa=blob&amp;qa_blobid=7389623029493943137\" width=\"213\"/></p>",
+    "bodyHtml": "<ol type=\"a\"><li>Four jobs are waiting to be run. Their expected run times are $6, 3, 5$ and $x$. In what order should they be run to minimize the average response time?</li><li>Write a concurrent program using $\\text{par begin-par end}$ to represent the precedence graph shown below.</li></ol>\n<p style=\"text-align:center\"><img alt=\"Precedence graph\" height=\"268\" src=\"https://gateoverflow.in/?qa=blob&amp;qa_blobid=7389623029493943137\" width=\"213\"/></p>",
     "options": [],
     "answer": null,
     "gateOverflowUrl": "https://gateoverflow.in/1739/gate-cse-1998-question-24",

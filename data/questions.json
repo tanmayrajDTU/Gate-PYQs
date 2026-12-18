@@ -134074,7 +134074,7 @@
     "options": [
       {
         "label": "A",
-        "html": "A line printer used to print the output of a number of jobs"
+        "html": "<p>A line printer used to print the output of a number of jobs</p>"
       },
       {
         "label": "B",
@@ -136683,19 +136683,23 @@
     "year": 2002,
     "exam": "GATE CSE",
     "type": "mcq",
-    "bodyHtml": "<p>Which combination of the following features will suffice to characterize an OS as a multi-programmed OS?</p>",
+    "bodyHtml": "<p>Which combination of the following features will suffice to characterize an OS as a multi-programmed OS?</p>\n<ol type=\"a\"><li>More than one program may be loaded into main memory at the same time for execution</li><li>If a program waits for certain events such as I/O, another program is immediately scheduled for execution</li><li>If the execution of a program terminates, another program is immediately scheduled for execution.</li></ol>",
     "options": [
       {
         "label": "A",
-        "html": "More than one program may be loaded into main memory at the same time for execution"
+        "html": "(a)"
       },
       {
         "label": "B",
-        "html": "If a program waits for certain events such as I/O, another program is immediately scheduled for execution"
+        "html": "(a) and (b)"
       },
       {
         "label": "C",
-        "html": "If the execution of a program terminates, another program is immediately scheduled for execution."
+        "html": "(a) and (c)"
+      },
+      {
+        "label": "D",
+        "html": "(a), (b) and (c)"
       }
     ],
     "answer": "B",

@@ -149,9 +149,25 @@ export async function updateAttemptConfidence(userId: string, attemptId: number,
 
 export async function loadAttempts(userId: string) {
   if (!supabase) return [];
-  const { data, error } = await supabase.from('question_attempts').select('id,question_id,session_id,answer,result,confidence,attempted_at').eq('user_id', userId).order('attempted_at', { ascending: false });
-  if (error) throw error;
-  return data ?? [];
+  const db = supabase;
+  // Supabase can cap each response. Use a stable tie-breaker on equal timestamps.
+  const pageSize = 1000;
+  const page = (offset: number) => db.from('question_attempts')
+    .select('id,question_id,session_id,answer,result,confidence,attempted_at', { count: 'exact' })
+    .eq('user_id', userId)
+    .order('attempted_at', { ascending: false }).order('id', { ascending: false })
+    .range(offset, offset + pageSize - 1);
+  const first = await page(0);
+  if (first.error) throw first.error;
+  const rows = first.data ?? [];
+  const total = first.count ?? rows.length;
+  while (rows.length < total) {
+    const { data, error } = await page(rows.length);
+    if (error) throw error;
+    if (!data?.length) throw new Error('Attempt history changed while loading');
+    rows.push(...data);
+  }
+  return rows;
 }
 
 /** Full raw export of everything this user has stored, for the Settings page "export my data" button — a backup/portability safety net, not the shaped data the rest of the app reads. */

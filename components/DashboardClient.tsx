@@ -4,9 +4,11 @@ import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, BarChart3, BookOpenCheck, Bookmark, CalendarClock, Flame, Layers, Minus, Plus, RotateCcw, Target, Trophy, XCircle } from 'lucide-react';
 import { allQuestions, getSubjects } from '../lib/data';
 import { allOtherQuestions } from '../lib/otherData';
-import { getCurrentUserId, loadAttempts, loadFlags, type FlagRow } from '../lib/persistence';
+import { getCurrentUserId, loadFlags, type FlagRow } from '../lib/persistence';
 import { computeStreak, daysUntil, dayKey } from '../lib/spacedRepetition';
 import { computePoints, computeLevel, computeBadges, computeRedemptionCount, hasPerfectWeek, computeReviewPoints, mergeActivityDates, BadgeContext } from '../lib/gamification';
+import { focusLabel, gateProgress, latestAnswers, percent, practiceUrl, type Attempt } from '../lib/gateProgress';
+import { progressHistory } from '../lib/progressHistory';
 import { StreakHeatmap } from './StreakHeatmap';
 import { formatNumber } from '../lib/format';
 
@@ -15,24 +17,58 @@ const DAILY_GOAL_KEY = 'dailyGoal';
 const DEFAULT_DAILY_GOAL = 15;
 const SUBJECT_COUNT = new Set(allQuestions.map(q => q.subjectId)).size;
 
-function ProgressRing({ pct }: { pct: number }) {
-  const r = 30;
-  const c = 2 * Math.PI * r;
-  const offset = c - (Math.min(100, Math.max(0, pct)) / 100) * c;
-  return (
-    <svg width="76" height="76" viewBox="0 0 76 76" className="progress-ring">
-      <circle cx="38" cy="38" r={r} fill="none" stroke="var(--track-bg)" strokeWidth="6" />
-      <circle cx="38" cy="38" r={r} fill="none" stroke="var(--accent)" strokeWidth="6" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={offset} transform="rotate(-90 38 38)" />
-      <text x="38" y="43" textAnchor="middle" className="progress-ring-label">{pct}%</text>
-    </svg>
-  );
+function CoverageCard({ data, focus = false, ready }: {
+  data: ReturnType<typeof gateProgress>; focus?: boolean; ready: boolean;
+}) {
+  const label = focus ? 'GATE ' + focusLabel : 'All GATE questions';
+  return <section className={'card coverage-card' + (focus ? ' focus-bank' : '')}>
+    {focus && <svg viewBox="0 0 120 120" className="coverage-ring" role="img" aria-label={label + (ready ? " coverage " + percent(data.coverage) : " coverage unavailable")}>
+      <circle cx="60" cy="60" r="53" fill="none" stroke="var(--track-bg)" strokeWidth="9"/>
+      <circle cx="60" cy="60" r="53" fill="none" stroke="var(--accent)" strokeWidth="9"
+        pathLength="100" strokeDasharray={data.coverage + ' 100'} strokeLinecap={data.attempted ? 'round' : 'butt'} transform="rotate(-90 60 60)"/>
+      <text x="60" y="67" textAnchor="middle" style={{fontSize:percent(data.coverage).length > 5 ? 19 : 22}}>{ready ? percent(data.coverage) : '—'}</text>
+    </svg>}
+    <div className="bank-details">
+      {focus && <div className="eyebrow">Priority coverage</div>}
+      <h2>{label}</h2>
+      {!focus && <strong>{ready ? percent(data.coverage) : '—'}</strong>}
+      <div>{ready ? formatNumber(data.attempted) : '—'} of {formatNumber(data.total)} attempted</div>
+      {!focus && <div className="progress"><span style={{width:data.coverage + '%'}}/></div>}
+      <small>{ready ? formatNumber(data.remaining) + ' left' : '—'}{data.graded > 0 && ' · ' + percent(data.accuracy) + ' accuracy'}</small>
+      {focus && <Link href={practiceUrl('recent', undefined, ready && data.remaining ? 'new' : undefined)} className="btn btn-primary">
+        {ready && data.remaining ? 'Practice unattempted' : 'Practice ' + focusLabel} <ArrowRight size={15}/>
+      </Link>}
+    </div>
+  </section>;
 }
 
 export function DashboardClient(){
-  const [attempts,setAttempts]=useState<any[]>([]); const [flags,setFlags]=useState<Record<string,FlagRow>>({}); const [status,setStatus]=useState('');
+  const [attempts,setAttempts]=useState<Attempt[]>([]); const [flags,setFlags]=useState<Record<string,FlagRow>>({}); const [status,setStatus]=useState('');
+  const [guest, setGuest] = useState(false);
   const [dailyGoal, setDailyGoal] = useState(DEFAULT_DAILY_GOAL);
 
-  useEffect(()=>{(async()=>{const uid=await getCurrentUserId(); if(!uid){setStatus('Sign in to sync your preparation metrics across devices.');return;} try{const [a,f]=await Promise.all([loadAttempts(uid),loadFlags(uid)]);setAttempts(a);setFlags(f);}catch{setStatus('Could not load synchronized metrics. The dataset remains available.')}})()},[]);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const uid = await getCurrentUserId();
+        const history = await progressHistory(uid);
+        if (!active) return;
+        setAttempts(history);
+        setReady(true);
+        setGuest(!uid);
+        if (!uid) setStatus('Showing completed guest sessions on this device. Sign in to see synced progress.');
+        else {
+          const saved = await loadFlags(uid);
+          if (active) setFlags(saved);
+        }
+      } catch {
+        if (active) setStatus('Some preparation data could not load. Refresh to try again.');
+      }
+    })();
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     try { const saved = localStorage.getItem(DAILY_GOAL_KEY); if (saved) setDailyGoal(Number(saved)); } catch {}
@@ -46,20 +82,14 @@ export function DashboardClient(){
     });
   }
 
-  const gateIds = useMemo(() => new Set(allQuestions.map(q => q.id)), []);
-
+  const answers = useMemo(() => latestAnswers(attempts), [attempts]);
+  const recent = useMemo(() => gateProgress(allQuestions, answers, 'recent'), [answers]);
+  const overall = useMemo(() => gateProgress(allQuestions, answers, 'all'), [answers]);
   const metrics=useMemo(()=>{
-    const gateAttempts = attempts.filter(a => gateIds.has(a.question_id));
-    const latest=new Map<string,string>();for(const a of gateAttempts){if(!latest.has(a.question_id))latest.set(a.question_id,a.result)};
-    const attempted=latest.size;
-    const results=[...latest.values()];
-    const correct=results.filter(r=>r==='correct').length;
-    const incorrect=results.filter(r=>r==='incorrect').length;
-    const evaluable=correct+incorrect;
     const now=Date.now();
     const revisionDue=Object.values(flags).filter(v=>v.revision && (!v.nextReviewAt || new Date(v.nextReviewAt).getTime()<=now)).length;
-    return {attempted,correct,incorrect,evaluable,accuracy:evaluable?Math.round(correct/evaluable*100):0,bookmarks:Object.values(flags).filter(v=>v.bookmarked).length,revision:Object.values(flags).filter(v=>v.revision).length,revisionDue,latest}
-  }, [attempts,flags,gateIds]);
+    return {bookmarks:Object.values(flags).filter(v=>v.bookmarked).length,revision:Object.values(flags).filter(v=>v.revision).length,revisionDue}
+  }, [flags]);
 
   // Streak/heatmap should reflect revision-review days too, not just fresh
   // practice attempts — see mergeActivityDates for why lastReviewedAt
@@ -76,7 +106,7 @@ export function DashboardClient(){
   // same class of bug as StreakHeatmap). Compute it client-side only.
   const [gateDaysLeft, setGateDaysLeft] = useState<number | null>(null);
   useEffect(() => { setGateDaysLeft(daysUntil(GATE_DATE)); }, []);
-  const overallPct = Math.round(Math.min(100, metrics.attempted / allQuestions.length * 100));
+
 
   const typeMap = useMemo(() => {
     const map = new Map(allQuestions.map(q => [q.id, q.type]));
@@ -142,10 +172,13 @@ export function DashboardClient(){
   const nextBadge = badges.filter(b => !b.unlocked).sort((a, b) => (b.progress.current / b.progress.target) - (a.progress.current / a.progress.target))[0];
 
   return <>
-  <div className="page-title"><div><div className="eyebrow">Your preparation cockpit</div><h1>GATE PYQ Practice</h1><p>Practice, review and track the fixed Volume 1–3 question bank.</p></div><Link href="/practice" className="btn btn-primary">Start practice <ArrowRight size={16}/></Link></div>
-  {status&&<div className="card notice">{status}<Link href="/login" className="btn btn-soft">Sign in</Link></div>}
+  <div className="page-title"><div><div className="eyebrow">Dashboard</div><h1>GATE PYQ Practice</h1><p>Practice, review and track the fixed Volume 1–3 question bank.</p></div><Link href="/practice" className="btn btn-primary">Start practice <ArrowRight size={16}/></Link></div>
+  {status&&<div className="card notice">{status}{guest && <Link href="/login" className="btn btn-soft">Sign in</Link>}</div>}
 
-  <div className="card continue"><div style={{flex:1}}><div className="eyebrow">Continue preparation</div><h2>{metrics.attempted?`${metrics.attempted} questions attempted`:'Start your first focused session'}</h2><p>{metrics.evaluable?`${metrics.accuracy}% accuracy across ${metrics.evaluable} scored attempts.`:'Choose volume, subject, topic, year and question type before you begin.'}</p><div className="progress"><span style={{width:`${overallPct}%`}}/></div></div><div style={{display:'flex',alignItems:'center',gap:22}}><ProgressRing pct={overallPct}/><Link href="/practice" className="btn btn-primary">Practice now <ArrowRight size={16}/></Link></div></div>
+  <div className="bank-grid">
+    <CoverageCard data={recent} focus ready={ready}/>
+    <CoverageCard data={overall} ready={ready}/>
+  </div>
 
   <div className="grid pulse-grid" style={{marginTop:14}}>
     <div className="card stat">
@@ -189,9 +222,9 @@ export function DashboardClient(){
   <div className="grid launch-grid">
     <Quick href="/practice" icon={<BookOpenCheck/>} title="Practice" text="Build a targeted question set."/>
     <Quick href="/subjects" icon={<Layers/>} title="Subjects" text={`${SUBJECT_COUNT} subjects · ${formatNumber(allQuestions.length)} questions`}/>
-    <Quick href="/statistics" icon={<BarChart3/>} title="Statistics" text={metrics.evaluable?`${metrics.accuracy}% accuracy overall`:'Full performance breakdown'}/>
+    <Quick href="/statistics" icon={<BarChart3/>} title="Statistics" text={overall.graded?`${percent(overall.accuracy)} accuracy overall`:'Full performance breakdown'}/>
     <Quick href="/bookmarks" icon={<Bookmark/>} title="Bookmarks" text={`${metrics.bookmarks} saved question${metrics.bookmarks===1?'':'s'}`} tone="warning"/>
-    <Quick href="/incorrect" icon={<XCircle/>} title="Incorrect" text={`${metrics.incorrect} to review`} tone="danger"/>
+    <Quick href={overall.incorrect ? practiceUrl('all', undefined, 'mistakes') : '/incorrect'} icon={<XCircle/>} title="Incorrect" text={`${overall.incorrect} to review`} tone="danger"/>
     <Quick href="/revision" icon={<RotateCcw/>} title="Revision" text={metrics.revisionDue?`${metrics.revisionDue} due now`:`${metrics.revision} scheduled`} tone="success"/>
   </div>
   </>;

@@ -5,6 +5,8 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Target, History } from 'lucide-react';
+import { isFocusYear, latestAnswers } from '../../lib/gateProgress';
+import { progressHistory } from '../../lib/progressHistory';
 import { allQuestions } from '../../lib/data';
 import { allOtherQuestions } from '../../lib/otherData';
 import { PracticeClient } from '../../components/PracticeClient';
@@ -18,6 +20,7 @@ export function matchesYearFilter(qYear: number | null, yearFilter: string): boo
   if (yearFilter === 'gte_2000' || yearFilter === 'above_2000') return qYear >= 2000;
   if (yearFilter === 'gte_2006' || yearFilter === 'above_2006') return qYear >= 2006;
   if (yearFilter === 'gte_2008' || yearFilter === 'above_2008') return qYear >= 2008;
+  if (yearFilter === '2010-2026') return isFocusYear(qYear);
   if (yearFilter === 'gte_2010') return qYear >= 2010;
   if (yearFilter === 'gte_2015') return qYear >= 2015;
   return qYear === Number(yearFilter);
@@ -26,9 +29,15 @@ export function matchesYearFilter(qYear: number | null, yearFilter: string): boo
 export default function PracticePage() {
   return (
     <Suspense fallback={<div className="setup"><div className="card section">Loading…</div></div>}>
-      <PracticePageInner />
+      <PracticeRoute />
     </Suspense>
   );
+}
+
+// Reinitialize filters when navigating between practice links on the same route.
+function PracticeRoute() {
+  const params = useSearchParams();
+  return <PracticePageInner key={params.toString()}/>;
 }
 
 function PracticePageInner() {
@@ -40,6 +49,8 @@ function PracticePageInner() {
     return rawTopicsParam.split(',').map(s => s.trim()).filter(Boolean);
   }, [rawTopicsParam]);
   const only = searchParams.get('only') || 'all';
+  const targeted = only === 'new' || only === 'mistakes';
+  const [attemptedQuestionIds, setAttemptedQuestionIds] = useState<Set<string>>(new Set());
   const [savedIds, setSavedIds] = useState<string[] | null>(only === 'all' ? [] : null);
   const [filterMessage, setFilterMessage] = useState('');
 
@@ -70,6 +81,20 @@ function PracticePageInner() {
   useEffect(() => {
     if (only === 'all') { setSavedIds([]); return; }
     (async () => {
+      if (targeted) {
+        try {
+          const latest = latestAnswers(await progressHistory(await getCurrentUserId()));
+          setAttemptedQuestionIds(new Set(latest.keys()));
+          setSavedIds(allQuestions.filter(q => only === 'new'
+            ? !latest.has(q.id)
+            : q.type !== 'descriptive' && latest.get(q.id)?.result === 'incorrect'
+          ).map(q => q.id));
+        } catch {
+          setSavedIds([]);
+          setFilterMessage('Could not load your practice history.');
+        }
+        return;
+      }
       const uid = await getCurrentUserId();
       if (!uid) { setSavedIds([]); setFilterMessage('Sign in to practice your synchronized saved queue.'); return; }
       try {
@@ -84,13 +109,13 @@ function PracticePageInner() {
         }
       } catch { setSavedIds([]); setFilterMessage('Could not load the selected practice queue.'); }
     })();
-  }, [only]);
+  }, [only, targeted]);
 
   const [started, setStarted] = useState(false);
   const [volume, setVolume] = useState('all');
   const [subject, setSubject] = useState(initialSubject);
   const [selectedTopics, setSelectedTopics] = useState<string[]>(initialSelectedTopics);
-  const [year, setYear] = useState('all');
+  const [year, setYear] = useState(searchParams.get('year') === '2010-2026' ? '2010-2026' : 'all');
   const [type, setType] = useState('all');
   const [selectedTypes, setSelectedTypes] = useState<string[]>(['mcq', 'msq', 'nat']);
   const [count, setCount] = useState('20');
@@ -99,14 +124,14 @@ function PracticePageInner() {
   const [timer, setTimer] = useState('0');
   const [customTimer, setCustomTimer] = useState('45');
   const [order, setOrder] = useState<'sequential' | 'random'>('sequential');
-  const [attemptedQuestionIds, setAttemptedQuestionIds] = useState<Set<string>>(new Set());
 
   // Track if user explicitly cleared topics so we don't re-auto-select immediately
-  const userClearedTopicsRef = useRef(false);
+  const userClearedTopicsRef = useRef(rawTopicsParam === 'all');
   const prevSubjectRef = useRef(subject);
 
-  // Load attempted question IDs across local storage and Supabase
+  // Targeted practice uses the same history snapshot as the selected queue.
   useEffect(() => {
+    if (targeted) return;
     let active = true;
     (async () => {
       const uid = await getCurrentUserId();
@@ -114,7 +139,7 @@ function PracticePageInner() {
       if (active) setAttemptedQuestionIds(ids);
     })();
     return () => { active = false; };
-  }, [started]);
+  }, [started, targeted]);
 
   const subjects = useMemo(() => {
     const rows = allQuestions.filter(q => volume === 'all' || q.volume === Number(volume));
@@ -328,7 +353,8 @@ function PracticePageInner() {
         <div>
           <div className="eyebrow">Practice builder</div>
           <h1>Configure a session</h1>
-          <p>Choose exactly what you want to practice from the fixed PYQ dataset.</p>{filterMessage && <div className="notice" style={{marginTop:12}}>{filterMessage}</div>}
+          <p>{only === 'new' ? 'Unattempted questions only' : only === 'mistakes' ? 'Retry your latest incorrect answers' : 'Choose exactly what you want to practice from the fixed PYQ dataset.'}</p>
+          {filterMessage && <div className="notice" style={{marginTop:12}}>{filterMessage}</div>}
         </div>
       </div>
 
@@ -362,6 +388,7 @@ function PracticePageInner() {
               <option value="gte_2000">2000 and above (2000+)</option>
               <option value="gte_2006">2006 and above (2006+)</option>
               <option value="gte_2008">2008 and above (2008+)</option>
+              <option value="2010-2026">2010–2026</option>
               <option value="gte_2010">2010 and above (2010+)</option>
               <option value="gte_2015">2015 and above (Last 10+ yrs)</option>
               {years.map(y => <option key={y} value={y}>{y}</option>)}

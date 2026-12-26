@@ -56377,7 +56377,7 @@
     "exam": "GATE CSE",
     "type": "descriptive",
   "bodyHtml": "<p>Consider a graph whose vertices are points in the plane with integer co-ordinates $(x,y)$ such that $1 \\leq x \\leq n$ and $1 \\leq y \\leq n$, where $n \\geq 2$ is an integer. Two vertices $(x_1,y_1)$ and $(x_2,y_2)$ are adjacent iff $\\lvert x_1-x_2 \\rvert \\leq 1 \\text{ and } \\lvert y_1-y_2 \\rvert \\leq 1$. The weight of an edge $\\{(x_1,y_1),(x_2,y_2)\\}$ is $\\sqrt{(x_1-x_2)^2+(y_1-y_2)^2}$.</p><ol type=\"A\"><li><p>What is the weight of a minimum weight-spanning tree in this graph? Write only the answer without any explanations.</p></li><li><p>What is the weight of a maximum weight-spanning tree in this graph? Write only the answer without any explanations.</p></li></ol>",
-  "options": []
+  "options": [],
     "answer": null,
     "gateOverflowUrl": "https://gateoverflow.in/2269/gate-cse-1997-question-9",
     "answerUrl": null,
